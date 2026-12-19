@@ -2,28 +2,28 @@
   "name": "EcoPulse",
   "short_name": "EcoPulse",
   "description": "Suivez vos économies d'énergie et réduisez vos émissions au quotidien.",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f3f7f5",
   "theme_color": "#047857",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-maskable-512.png",
+      "src": "./icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -31,7 +31,7 @@
   ],
   "screenshots": [
     {
-      "src": "/screenshots/home.png",
+      "src": "./screenshots/home.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",

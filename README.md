@@ -7,8 +7,6 @@ une progression hebdomadaire, personnaliser un objectif et simuler EcoPulse+.
 
 ## Déploiement
 
-Le projet ne nécessite pas de build. Déployez la racine du dépôt sur Vercel :
-
-- Répertoire de publication : `/`
-- Commande de build : aucune
-- Sortie : `/`
+Le déploiement GitHub Pages est déclenché automatiquement à chaque mise à jour de
+`main`. Le site ne nécessite aucune commande de build. Il peut aussi être déployé
+sur Vercel en publiant la racine du dépôt, sans commande de build.
