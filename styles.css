@@ -39,6 +39,9 @@ button { cursor: pointer; }
   padding: 28px 0 108px;
 }
 
+.view { display: none; }
+.view.active { display: block; }
+
 .topbar,
 .section-heading,
 .summary,
@@ -176,6 +179,87 @@ h1 { margin: 0; font-size: clamp(28px, 7vw, 40px); letter-spacing: -1.5px; }
 .delete-task:hover { background: rgba(239,68,68,.1); color: var(--danger); }
 .empty-state { display: none; color: var(--muted); text-align: center; padding: 30px 10px; }
 .empty-state.visible { display: block; }
+
+.composer {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.composer input {
+  min-width: 0;
+  height: 50px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  padding: 0 16px;
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(39, 39, 77, .06);
+}
+
+.composer button {
+  border: 0;
+  border-radius: 16px;
+  background: var(--primary);
+  color: white;
+  font-size: 28px;
+}
+
+.habit-summary { margin-bottom: 18px; }
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(39, 39, 77, .06);
+}
+
+.profile-card p { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  font-weight: 800;
+}
+
+.profile-field {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.profile-field input {
+  height: 52px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  padding: 0 16px;
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.profile-field input:focus { border-color: var(--primary); }
+
+.secondary-button {
+  width: 100%;
+  height: 50px;
+  border: 1px solid rgba(239,68,68,.25);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--danger);
+}
 
 .bottom-nav {
   position: fixed;

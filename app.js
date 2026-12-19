@@ -8,11 +8,26 @@ const progressRing = document.querySelector("#progressRing");
 const clearCompleted = document.querySelector("#clearCompleted");
 const themeButton = document.querySelector("#themeButton");
 const themeIcon = document.querySelector("#themeIcon");
+const greeting = document.querySelector("#greeting");
+const profileName = document.querySelector("#profileName");
+const habitForm = document.querySelector("#habitForm");
+const habitInput = document.querySelector("#habitInput");
+const habitList = document.querySelector("#habitList");
+const habitProgressLabel = document.querySelector("#habitProgressLabel");
+const habitProgressPercent = document.querySelector("#habitProgressPercent");
+const habitProgressRing = document.querySelector("#habitProgressRing");
+const resetData = document.querySelector("#resetData");
 
 let tasks = JSON.parse(localStorage.getItem("assistant-daily-tasks") || "[]");
+let habits = JSON.parse(localStorage.getItem("assistant-daily-habits") || "[]");
+let profile = JSON.parse(localStorage.getItem("assistant-daily-profile") || "{}");
 
 function saveTasks() {
   localStorage.setItem("assistant-daily-tasks", JSON.stringify(tasks));
+}
+
+function saveHabits() {
+  localStorage.setItem("assistant-daily-habits", JSON.stringify(habits));
 }
 
 function escapeHtml(value) {
@@ -37,6 +52,23 @@ function render() {
   progressRing.style.setProperty("--ring", percent);
   progressRing.setAttribute("aria-label", `Progression ${percent}%`);
   emptyState.classList.toggle("visible", tasks.length === 0);
+}
+
+function renderHabits() {
+  habitList.innerHTML = habits.map((habit) => `
+    <li class="task-row ${habit.done ? "done" : ""}" data-id="${habit.id}">
+      <button class="task-check" type="button" aria-label="${habit.done ? "Marquer comme à faire" : "Marquer comme terminée"}">${habit.done ? "✓" : ""}</button>
+      <span class="task-title">${escapeHtml(habit.title)}</span>
+      <button class="delete-task" type="button" aria-label="Supprimer l'habitude">×</button>
+    </li>
+  `).join("");
+
+  const completed = habits.filter((habit) => habit.done).length;
+  const percent = habits.length ? Math.round((completed / habits.length) * 100) : 0;
+  habitProgressLabel.textContent = `${completed} sur ${habits.length}`;
+  habitProgressPercent.textContent = `${percent}%`;
+  habitProgressRing.style.setProperty("--ring", percent);
+  habitProgressRing.setAttribute("aria-label", `Progression ${percent}%`);
 }
 
 taskForm.addEventListener("submit", (event) => {
@@ -72,6 +104,41 @@ clearCompleted.addEventListener("click", () => {
   render();
 });
 
+habitForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = habitInput.value.trim();
+  if (!title) return;
+  habits.unshift({ id: crypto.randomUUID(), title, done: false });
+  habitInput.value = "";
+  saveHabits();
+  renderHabits();
+});
+
+habitList.addEventListener("click", (event) => {
+  const row = event.target.closest(".task-row");
+  if (!row) return;
+  const habit = habits.find((item) => item.id === row.dataset.id);
+
+  if (event.target.matches(".task-check") && habit) {
+    habit.done = !habit.done;
+  }
+  if (event.target.matches(".delete-task")) {
+    habits = habits.filter((item) => item.id !== row.dataset.id);
+  }
+
+  saveHabits();
+  renderHabits();
+});
+
+document.querySelectorAll(".nav-item").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
+    document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
+    button.classList.add("active");
+    document.querySelector(`#${button.dataset.view}`).classList.add("active");
+  });
+});
+
 function setTheme(theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
   themeIcon.textContent = theme === "dark" ? "☀" : "☾";
@@ -84,6 +151,29 @@ themeButton.addEventListener("click", () => {
 
 const savedTheme = localStorage.getItem("assistant-daily-theme");
 setTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+profileName.value = profile.name || "";
+function updateGreeting() {
+  const name = profileName.value.trim();
+  greeting.textContent = name ? `Bonjour ${name} !` : "Bonjour !";
+  profile = { name };
+  localStorage.setItem("assistant-daily-profile", JSON.stringify(profile));
+}
+profileName.addEventListener("input", updateGreeting);
+updateGreeting();
+
+resetData.addEventListener("click", () => {
+  if (!confirm("Effacer toutes les tâches, habitudes et préférences ?")) return;
+  localStorage.removeItem("assistant-daily-tasks");
+  localStorage.removeItem("assistant-daily-habits");
+  localStorage.removeItem("assistant-daily-profile");
+  tasks = [];
+  habits = [];
+  profileName.value = "";
+  updateGreeting();
+  render();
+  renderHabits();
+});
 
 document.querySelector("#today").textContent = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -98,3 +188,4 @@ if ("serviceWorker" in navigator) {
 }
 
 render();
+renderHabits();

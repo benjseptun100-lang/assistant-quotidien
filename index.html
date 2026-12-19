@@ -16,13 +16,14 @@
       <header class="topbar">
         <div>
           <p class="eyebrow" id="today"></p>
-          <h1>Bonjour !</h1>
+          <h1 id="greeting">Bonjour !</h1>
         </div>
         <button class="icon-button" id="themeButton" type="button" aria-label="Changer le thème">
           <span id="themeIcon" aria-hidden="true">☾</span>
         </button>
       </header>
 
+      <section class="view active" id="tasksView">
       <section class="summary" aria-label="Résumé du jour">
         <div>
           <p>Votre progression</p>
@@ -49,18 +50,52 @@
         <ul id="taskList" class="task-list"></ul>
         <p id="emptyState" class="empty-state">Votre journée est libre. Ajoutez une tâche !</p>
       </section>
+      </section>
+
+      <section class="view" id="habitsView">
+        <section class="summary habit-summary" aria-label="Résumé des habitudes">
+          <div>
+            <p>Habitudes du jour</p>
+            <strong id="habitProgressLabel">0 sur 0</strong>
+          </div>
+          <div class="progress-ring" id="habitProgressRing" aria-label="Progression 0%">
+            <span id="habitProgressPercent">0%</span>
+          </div>
+        </section>
+        <form class="composer" id="habitForm">
+          <label class="sr-only" for="habitInput">Nouvelle habitude</label>
+          <input id="habitInput" name="habit" type="text" maxlength="60" placeholder="Ajouter une habitude..." required />
+          <button type="submit" aria-label="Ajouter l'habitude">+</button>
+        </form>
+        <ul id="habitList" class="task-list"></ul>
+      </section>
+
+      <section class="view" id="profileView">
+        <section class="profile-card">
+          <div class="avatar" aria-hidden="true">AQ</div>
+          <div>
+            <p>Votre profil</p>
+            <strong>Assistant quotidien</strong>
+          </div>
+        </section>
+        <label class="profile-field" for="profileName">
+          <span>Votre prénom</span>
+          <input id="profileName" type="text" maxlength="40" placeholder="Comment vous appeler ?" />
+        </label>
+        <button class="secondary-button" id="resetData" type="button">Réinitialiser les données</button>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Navigation principale">
-      <button class="nav-item active" type="button" aria-label="Tâches">
+      <button class="nav-item active" type="button" data-view="tasksView" aria-label="Tâches">
         <span aria-hidden="true">✓</span>
         <small>Tâches</small>
       </button>
-      <button class="nav-item" type="button" aria-label="Habitudes">
+      <button class="nav-item" type="button" data-view="habitsView" aria-label="Habitudes">
         <span aria-hidden="true">◉</span>
         <small>Habitudes</small>
       </button>
-      <button class="nav-item" type="button" aria-label="Profil">
+      <button class="nav-item" type="button" data-view="profileView" aria-label="Profil">
         <span aria-hidden="true">○</span>
         <small>Profil</small>
       </button>
