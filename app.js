@@ -1,33 +1,39 @@
-const taskForm = document.querySelector("#taskForm");
-const taskInput = document.querySelector("#taskInput");
-const taskList = document.querySelector("#taskList");
-const emptyState = document.querySelector("#emptyState");
-const progressLabel = document.querySelector("#progressLabel");
-const progressPercent = document.querySelector("#progressPercent");
-const progressRing = document.querySelector("#progressRing");
-const clearCompleted = document.querySelector("#clearCompleted");
+const today = document.querySelector("#today");
 const themeButton = document.querySelector("#themeButton");
 const themeIcon = document.querySelector("#themeIcon");
-const greeting = document.querySelector("#greeting");
+const actionList = document.querySelector("#actionList");
+const actionCount = document.querySelector("#actionCount");
+const monthlySavings = document.querySelector("#monthlySavings");
+const co2Saved = document.querySelector("#co2Saved");
+const impactRing = document.querySelector("#impactRing");
+const impactPercent = document.querySelector("#impactPercent");
+const streakLabel = document.querySelector("#streakLabel");
 const profileName = document.querySelector("#profileName");
-const habitForm = document.querySelector("#habitForm");
-const habitInput = document.querySelector("#habitInput");
-const habitList = document.querySelector("#habitList");
-const habitProgressLabel = document.querySelector("#habitProgressLabel");
-const habitProgressPercent = document.querySelector("#habitProgressPercent");
-const habitProgressRing = document.querySelector("#habitProgressRing");
-const resetData = document.querySelector("#resetData");
+const monthlyGoal = document.querySelector("#monthlyGoal");
+const goalSavings = document.querySelector("#goalSavings");
+const goalPercent = document.querySelector("#goalPercent");
+const goalBar = document.querySelector("#goalBar");
+const weekChart = document.querySelector("#weekChart");
+const bestLever = document.querySelector("#bestLever");
+const actionDialog = document.querySelector("#actionDialog");
+const actionForm = document.querySelector("#actionForm");
+const premiumDialog = document.querySelector("#premiumDialog");
 
-let tasks = JSON.parse(localStorage.getItem("assistant-daily-tasks") || "[]");
-let habits = JSON.parse(localStorage.getItem("assistant-daily-habits") || "[]");
-let profile = JSON.parse(localStorage.getItem("assistant-daily-profile") || "{}");
+const presetActions = [
+  { id: "heating", title: "Baisser le chauffage de 1 °C", saving: 1.8, co2: 0.7, emoji: "🌡️" },
+  { id: "lamp", title: "Éteindre les lampes inutiles", saving: 0.6, co2: 0.3, emoji: "💡" },
+  { id: "shower", title: "Réduire la douche de 2 minutes", saving: 0.9, co2: 0.5, emoji: "🚿" },
+  { id: "unplug", title: "Débrancher les appareils en veille", saving: 0.4, co2: 0.2, emoji: "🔌" }
+];
 
-function saveTasks() {
-  localStorage.setItem("assistant-daily-tasks", JSON.stringify(tasks));
-}
+let actions = JSON.parse(localStorage.getItem("ecopulse-actions") || "[]");
+let customActions = JSON.parse(localStorage.getItem("ecopulse-custom-actions") || "[]");
+let profile = JSON.parse(localStorage.getItem("ecopulse-profile") || "{}");
 
-function saveHabits() {
-  localStorage.setItem("assistant-daily-habits", JSON.stringify(habits));
+function save() {
+  localStorage.setItem("ecopulse-actions", JSON.stringify(actions));
+  localStorage.setItem("ecopulse-custom-actions", JSON.stringify(customActions));
+  localStorage.setItem("ecopulse-profile", JSON.stringify(profile));
 }
 
 function escapeHtml(value) {
@@ -36,98 +42,85 @@ function escapeHtml(value) {
   return element.innerHTML;
 }
 
-function render() {
-  taskList.innerHTML = tasks.map((task) => `
-    <li class="task-row ${task.done ? "done" : ""}" data-id="${task.id}">
-      <button class="task-check" type="button" aria-label="${task.done ? "Marquer comme à faire" : "Marquer comme terminée"}">${task.done ? "✓" : ""}</button>
-      <span class="task-title">${escapeHtml(task.title)}</span>
-      <button class="delete-task" type="button" aria-label="Supprimer la tâche">×</button>
-    </li>
-  `).join("");
+function renderActions() {
+  const all = [...presetActions, ...customActions];
+  actionList.innerHTML = all.map((action) => {
+    const completed = actions.some((item) => item.id === action.id);
+    return `
+      <article class="action-row ${completed ? "done" : ""}" data-id="${action.id}">
+        <div class="action-icon">${action.emoji || "🌱"}</div>
+        <div class="action-text">
+          <strong>${escapeHtml(action.title)}</strong>
+          <span>≈ ${action.saving.toFixed(1)} € · ${action.co2.toFixed(1)} kg CO₂</span>
+        </div>
+        <button class="action-toggle" type="button" aria-label="${completed ? "Annuler" : "Valider"}">${completed ? "✓" : ""}</button>
+      </article>
+    `;
+  }).join("");
 
-  const completed = tasks.filter((task) => task.done).length;
-  const percent = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
-  progressLabel.textContent = `${completed} sur ${tasks.length}`;
-  progressPercent.textContent = `${percent}%`;
-  progressRing.style.setProperty("--ring", percent);
-  progressRing.setAttribute("aria-label", `Progression ${percent}%`);
-  emptyState.classList.toggle("visible", tasks.length === 0);
+  actionCount.textContent = `${actions.length} / ${all.length}`;
+  const saving = actions.reduce((sum, item) => sum + item.saving, 0);
+  const co2 = actions.reduce((sum, item) => sum + item.co2, 0);
+  monthlySavings.textContent = `${saving.toFixed(1)} €`;
+  co2Saved.textContent = `${co2.toFixed(1)} kg CO₂ évités`;
+
+  const goal = Number(profile.goal || 25);
+  const percent = Math.min(100, Math.round((saving / goal) * 100));
+  impactPercent.textContent = `${percent}%`;
+  impactRing.style.setProperty("--ring", percent);
+  impactRing.setAttribute("aria-label", `Objectif ${percent}%`);
+  goalSavings.textContent = `${goal} €`;
+  goalPercent.textContent = `${percent}%`;
+  goalBar.style.width = `${percent}%`;
+
+  const savedDays = new Set(actions.map((item) => item.date)).size;
+  streakLabel.textContent = `${savedDays} jour${savedDays > 1 ? "s" : ""}`;
+
+  renderWeek();
+  updateBestLever();
 }
 
-function renderHabits() {
-  habitList.innerHTML = habits.map((habit) => `
-    <li class="task-row ${habit.done ? "done" : ""}" data-id="${habit.id}">
-      <button class="task-check" type="button" aria-label="${habit.done ? "Marquer comme à faire" : "Marquer comme terminée"}">${habit.done ? "✓" : ""}</button>
-      <span class="task-title">${escapeHtml(habit.title)}</span>
-      <button class="delete-task" type="button" aria-label="Supprimer l'habitude">×</button>
-    </li>
+function renderWeek() {
+  const labels = ["L", "M", "M", "J", "V", "S", "D"];
+  const values = labels.map((_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - index));
+    const key = date.toISOString().slice(0, 10);
+    return actions.filter((item) => item.date === key).reduce((sum, item) => sum + item.saving, 0);
+  });
+  const max = Math.max(...values, 1);
+  weekChart.innerHTML = labels.map((label, index) => `
+    <div class="chart-day">
+      <span class="chart-bar" style="height:${Math.max(8, Math.round((values[index] / max) * 88))}px"></span>
+      <small>${label}</small>
+    </div>
   `).join("");
-
-  const completed = habits.filter((habit) => habit.done).length;
-  const percent = habits.length ? Math.round((completed / habits.length) * 100) : 0;
-  habitProgressLabel.textContent = `${completed} sur ${habits.length}`;
-  habitProgressPercent.textContent = `${percent}%`;
-  habitProgressRing.style.setProperty("--ring", percent);
-  habitProgressRing.setAttribute("aria-label", `Progression ${percent}%`);
 }
 
-taskForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const title = taskInput.value.trim();
-  if (!title) return;
-  tasks.unshift({ id: crypto.randomUUID(), title, done: false });
-  taskInput.value = "";
-  saveTasks();
-  render();
-});
+function updateBestLever() {
+  if (!actions.length) {
+    bestLever.textContent = "Complétez une action pour découvrir votre potentiel d'épargne.";
+    return;
+  }
+  const highest = [...actions].sort((a, b) => b.saving - a.saving)[0];
+  bestLever.textContent = `${highest.title} pourrait devenir votre action la plus efficace.`;
+}
 
-taskList.addEventListener("click", (event) => {
-  const row = event.target.closest(".task-row");
+actionList.addEventListener("click", (event) => {
+  const row = event.target.closest(".action-row");
   if (!row) return;
+  const all = [...presetActions, ...customActions];
+  const action = all.find((item) => item.id === row.dataset.id);
+  if (!action) return;
 
-  if (event.target.matches(".task-check")) {
-    const task = tasks.find((item) => item.id === row.dataset.id);
-    if (task) task.done = !task.done;
+  const existing = actions.find((item) => item.id === action.id);
+  if (existing) {
+    actions = actions.filter((item) => item.id !== action.id);
+  } else {
+    actions.push({ ...action, date: new Date().toISOString().slice(0, 10) });
   }
-
-  if (event.target.matches(".delete-task")) {
-    tasks = tasks.filter((item) => item.id !== row.dataset.id);
-  }
-
-  saveTasks();
-  render();
-});
-
-clearCompleted.addEventListener("click", () => {
-  tasks = tasks.filter((task) => !task.done);
-  saveTasks();
-  render();
-});
-
-habitForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const title = habitInput.value.trim();
-  if (!title) return;
-  habits.unshift({ id: crypto.randomUUID(), title, done: false });
-  habitInput.value = "";
-  saveHabits();
-  renderHabits();
-});
-
-habitList.addEventListener("click", (event) => {
-  const row = event.target.closest(".task-row");
-  if (!row) return;
-  const habit = habits.find((item) => item.id === row.dataset.id);
-
-  if (event.target.matches(".task-check") && habit) {
-    habit.done = !habit.done;
-  }
-  if (event.target.matches(".delete-task")) {
-    habits = habits.filter((item) => item.id !== row.dataset.id);
-  }
-
-  saveHabits();
-  renderHabits();
+  save();
+  renderActions();
 });
 
 document.querySelectorAll(".nav-item").forEach((button) => {
@@ -139,53 +132,86 @@ document.querySelectorAll(".nav-item").forEach((button) => {
   });
 });
 
+document.querySelector("#addActionButton").addEventListener("click", () => actionDialog.showModal());
+document.querySelector("#closeDialog").addEventListener("click", () => actionDialog.close());
+actionForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = document.querySelector("#actionTitle").value.trim();
+  const saving = Number(document.querySelector("#actionSaving").value);
+  const co2 = Number(document.querySelector("#actionCo2").value);
+  if (!title) return;
+  customActions.unshift({
+    id: crypto.randomUUID(),
+    title,
+    saving,
+    co2,
+    emoji: "🌱"
+  });
+  save();
+  actionForm.reset();
+  actionDialog.close();
+  renderActions();
+});
+
+document.querySelector("#openPremium").addEventListener("click", () => premiumDialog.showModal());
+document.querySelector("#closePremium").addEventListener("click", () => premiumDialog.close());
+document.querySelector("#activatePremium").addEventListener("click", (event) => {
+  profile.premium = true;
+  save();
+  event.currentTarget.textContent = "EcoPulse+ activé";
+  event.currentTarget.disabled = true;
+  document.querySelector(".premium-chip").textContent = "EcoPulse+";
+});
+
+profileName.value = profile.name || "";
+monthlyGoal.value = profile.goal || 25;
+profileName.addEventListener("input", () => {
+  profile.name = profileName.value.trim();
+  save();
+});
+monthlyGoal.addEventListener("change", () => {
+  profile.goal = Math.max(5, Number(monthlyGoal.value) || 25);
+  monthlyGoal.value = profile.goal;
+  save();
+  renderActions();
+});
+
+document.querySelector("#resetData").addEventListener("click", () => {
+  if (!confirm("Effacer toutes les actions et préférences EcoPulse ?")) return;
+  actions = [];
+  customActions = [];
+  profile = {};
+  localStorage.removeItem("ecopulse-actions");
+  localStorage.removeItem("ecopulse-custom-actions");
+  localStorage.removeItem("ecopulse-profile");
+  profileName.value = "";
+  monthlyGoal.value = 25;
+  renderActions();
+});
+
 function setTheme(theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
   themeIcon.textContent = theme === "dark" ? "☀" : "☾";
-  localStorage.setItem("assistant-daily-theme", theme);
+  localStorage.setItem("ecopulse-theme", theme);
 }
-
 themeButton.addEventListener("click", () => {
   setTheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
 });
 
-const savedTheme = localStorage.getItem("assistant-daily-theme");
+const savedTheme = localStorage.getItem("ecopulse-theme");
 setTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
-profileName.value = profile.name || "";
-function updateGreeting() {
-  const name = profileName.value.trim();
-  greeting.textContent = name ? `Bonjour ${name} !` : "Bonjour !";
-  profile = { name };
-  localStorage.setItem("assistant-daily-profile", JSON.stringify(profile));
-}
-profileName.addEventListener("input", updateGreeting);
-updateGreeting();
-
-resetData.addEventListener("click", () => {
-  if (!confirm("Effacer toutes les tâches, habitudes et préférences ?")) return;
-  localStorage.removeItem("assistant-daily-tasks");
-  localStorage.removeItem("assistant-daily-habits");
-  localStorage.removeItem("assistant-daily-profile");
-  tasks = [];
-  habits = [];
-  profileName.value = "";
-  updateGreeting();
-  render();
-  renderHabits();
-});
-
-document.querySelector("#today").textContent = new Intl.DateTimeFormat("fr-FR", {
+today.textContent = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
   day: "numeric",
   month: "long"
 }).format(new Date());
 
+if (profile.premium) {
+  document.querySelector(".premium-chip").textContent = "EcoPulse+";
+}
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(console.error);
-  });
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(console.error));
 }
 
-render();
-renderHabits();
+renderActions();

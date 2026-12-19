@@ -1,13 +1,13 @@
 {
-  "name": "Assistant quotidien",
-  "short_name": "Assistant",
-  "description": "Organisez vos tâches et suivez votre progression chaque jour.",
+  "name": "EcoPulse",
+  "short_name": "EcoPulse",
+  "description": "Suivez vos économies d'énergie et réduisez vos émissions au quotidien.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f5fb",
-  "theme_color": "#4f46e5",
+  "background_color": "#f3f7f5",
+  "theme_color": "#047857",
   "orientation": "portrait-primary",
   "icons": [
     {

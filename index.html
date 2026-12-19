@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#4f46e5" />
-    <meta name="description" content="Votre assistant quotidien pour organiser vos tâches et vos habitudes." />
-    <title>Assistant quotidien</title>
+    <meta name="theme-color" content="#047857" />
+    <meta name="description" content="Suivez vos économies d'énergie, réduisez vos dépenses et vos émissions." />
+    <title>EcoPulse — Votre épargne énergie</title>
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
@@ -16,88 +16,140 @@
       <header class="topbar">
         <div>
           <p class="eyebrow" id="today"></p>
-          <h1 id="greeting">Bonjour !</h1>
+          <h1>EcoPulse</h1>
         </div>
         <button class="icon-button" id="themeButton" type="button" aria-label="Changer le thème">
           <span id="themeIcon" aria-hidden="true">☾</span>
         </button>
       </header>
 
-      <section class="view active" id="tasksView">
-      <section class="summary" aria-label="Résumé du jour">
-        <div>
-          <p>Votre progression</p>
-          <strong id="progressLabel">0 sur 0</strong>
-        </div>
-        <div class="progress-ring" id="progressRing" aria-label="Progression 0%">
-          <span id="progressPercent">0%</span>
-        </div>
-      </section>
-
-      <section class="composer">
-        <form id="taskForm">
-          <label class="sr-only" for="taskInput">Nouvelle tâche</label>
-          <input id="taskInput" name="task" type="text" maxlength="80" placeholder="Ajouter une tâche..." required />
-          <button type="submit" aria-label="Ajouter la tâche">+</button>
-        </form>
-      </section>
-
-      <section>
-        <div class="section-heading">
-          <h2>Aujourd'hui</h2>
-          <button id="clearCompleted" type="button">Effacer terminées</button>
-        </div>
-        <ul id="taskList" class="task-list"></ul>
-        <p id="emptyState" class="empty-state">Votre journée est libre. Ajoutez une tâche !</p>
-      </section>
-      </section>
-
-      <section class="view" id="habitsView">
-        <section class="summary habit-summary" aria-label="Résumé des habitudes">
+      <section class="view active" id="dashboardView">
+        <section class="impact-card" aria-label="Impact du mois">
           <div>
-            <p>Habitudes du jour</p>
-            <strong id="habitProgressLabel">0 sur 0</strong>
+            <p>Économies estimées</p>
+            <strong id="monthlySavings">0 €</strong>
+            <small id="co2Saved">0 kg CO₂ évités</small>
           </div>
-          <div class="progress-ring" id="habitProgressRing" aria-label="Progression 0%">
-            <span id="habitProgressPercent">0%</span>
+          <div class="impact-ring" id="impactRing" aria-label="Objectif 0%">
+            <span id="impactPercent">0%</span>
           </div>
         </section>
-        <form class="composer" id="habitForm">
-          <label class="sr-only" for="habitInput">Nouvelle habitude</label>
-          <input id="habitInput" name="habit" type="text" maxlength="60" placeholder="Ajouter une habitude..." required />
-          <button type="submit" aria-label="Ajouter l'habitude">+</button>
-        </form>
-        <ul id="habitList" class="task-list"></ul>
+
+        <section class="score-card">
+          <div>
+            <span class="score-icon" aria-hidden="true">↗</span>
+            <div>
+              <small>Votre série</small>
+              <strong id="streakLabel">0 jour</strong>
+            </div>
+          </div>
+          <button id="openPremium" class="premium-chip" type="button">Premium</button>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <h2>Actions du jour</h2>
+            <span id="actionCount">0 / 0</span>
+          </div>
+          <div id="actionList" class="action-list"></div>
+        </section>
+
+        <button id="addActionButton" class="floating-button" type="button" aria-label="Ajouter une action">+</button>
+      </section>
+
+      <section class="view" id="progressView">
+        <section class="summary-card">
+          <p>Objectif mensuel</p>
+          <div class="goal-row">
+            <strong id="goalSavings">25 €</strong>
+            <span id="goalPercent">0%</span>
+          </div>
+          <div class="goal-track"><span id="goalBar"></span></div>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <h2>Cette semaine</h2>
+          </div>
+          <div id="weekChart" class="week-chart"></div>
+        </section>
+
+        <section class="insight-card">
+          <span aria-hidden="true">💡</span>
+          <div>
+            <strong>Votre meilleur levier</strong>
+            <p id="bestLever">Complétez une action pour découvrir votre potentiel d'épargne.</p>
+          </div>
+        </section>
       </section>
 
       <section class="view" id="profileView">
         <section class="profile-card">
-          <div class="avatar" aria-hidden="true">AQ</div>
+          <div class="avatar" aria-hidden="true">EP</div>
           <div>
-            <p>Votre profil</p>
-            <strong>Assistant quotidien</strong>
+            <p>Votre foyer</p>
+            <strong id="profileLabel">Éco-débutant</strong>
           </div>
         </section>
+
         <label class="profile-field" for="profileName">
           <span>Votre prénom</span>
           <input id="profileName" type="text" maxlength="40" placeholder="Comment vous appeler ?" />
         </label>
-        <button class="secondary-button" id="resetData" type="button">Réinitialiser les données</button>
+        <label class="profile-field" for="monthlyGoal">
+          <span>Objectif d'épargne mensuel</span>
+          <input id="monthlyGoal" type="number" min="5" max="500" step="5" value="25" />
+        </label>
+        <button class="secondary-button" id="resetData" type="button">Réinitialiser mes données</button>
       </section>
     </main>
 
+    <dialog id="actionDialog">
+      <form id="actionForm" method="dialog">
+        <div class="dialog-heading">
+          <h2>Nouvelle action</h2>
+          <button id="closeDialog" type="button" aria-label="Fermer">×</button>
+        </div>
+        <label class="profile-field" for="actionTitle">
+          <span>Action réalisée</span>
+          <input id="actionTitle" type="text" maxlength="60" placeholder="Ex. J'ai baissé le chauffage" required />
+        </label>
+        <label class="profile-field" for="actionSaving">
+          <span>Économie estimée (€)</span>
+          <input id="actionSaving" type="number" min="0.1" max="100" step="0.1" value="1" required />
+        </label>
+        <label class="profile-field" for="actionCo2">
+          <span>CO₂ évité (kg)</span>
+          <input id="actionCo2" type="number" min="0.1" max="100" step="0.1" value="0.5" required />
+        </label>
+        <button class="primary-button" type="submit">Ajouter l'action</button>
+      </form>
+    </dialog>
+
+    <dialog id="premiumDialog">
+      <div class="dialog-heading">
+        <h2>EcoPulse+</h2>
+        <button id="closePremium" type="button" aria-label="Fermer">×</button>
+      </div>
+      <p class="premium-price"><strong>4,99 €</strong> / mois</p>
+      <ul class="benefits">
+        <li>Rapports mensuels détaillés</li>
+        <li>Objectifs personnalisés</li>
+        <li>Conseils adaptés à votre foyer</li>
+      </ul>
+      <button id="activatePremium" class="primary-button" type="button">Essayer gratuitement</button>
+      <small class="trial-note">Démonstration locale — aucun paiement</small>
+    </dialog>
+
     <nav class="bottom-nav" aria-label="Navigation principale">
-      <button class="nav-item active" type="button" data-view="tasksView" aria-label="Tâches">
-        <span aria-hidden="true">✓</span>
-        <small>Tâches</small>
+      <button class="nav-item active" type="button" data-view="dashboardView" aria-label="Accueil">
+        <span aria-hidden="true">⌂</span><small>Accueil</small>
       </button>
-      <button class="nav-item" type="button" data-view="habitsView" aria-label="Habitudes">
-        <span aria-hidden="true">◉</span>
-        <small>Habitudes</small>
+      <button class="nav-item" type="button" data-view="progressView" aria-label="Progrès">
+        <span aria-hidden="true">⌁</span><small>Progrès</small>
       </button>
       <button class="nav-item" type="button" data-view="profileView" aria-label="Profil">
-        <span aria-hidden="true">○</span>
-        <small>Profil</small>
+        <span aria-hidden="true">○</span><small>Profil</small>
       </button>
     </nav>
 

@@ -1,8 +1,9 @@
 # assistant-quotidien
-# Assistant quotidien
+# EcoPulse
 
-PWA statique permettant de gérer des tâches quotidiennes avec suivi de progression,
-thème clair/sombre et stockage local.
+PWA française de suivi des économies d'énergie au quotidien. L'application permet
+de valider des gestes écologiques, estimer les économies et le CO₂ évités, suivre
+une progression hebdomadaire, personnaliser un objectif et simuler EcoPulse+.
 
 ## Déploiement
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = "assistant-quotidien-v1";
+const CACHE_NAME = "ecopulse-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
