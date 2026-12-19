@@ -251,6 +251,16 @@ h2 { margin: 0; font-size: 20px; }
   border-radius: 16px;
   font-weight: 800;
 }
+.profile-button {
+  width: 100%;
+  height: 50px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(4,120,87,.16);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 800;
+}
 .secondary-button { border: 1px solid rgba(220,38,38,.25); background: transparent; color: var(--danger); }
 .primary-button { border: 0; background: var(--primary); color: white; }
 

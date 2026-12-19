@@ -18,6 +18,8 @@ const bestLever = document.querySelector("#bestLever");
 const actionDialog = document.querySelector("#actionDialog");
 const actionForm = document.querySelector("#actionForm");
 const premiumDialog = document.querySelector("#premiumDialog");
+const profileLabel = document.querySelector("#profileLabel");
+const enableNotifications = document.querySelector("#enableNotifications");
 
 const presetActions = [
   { id: "heating", title: "Baisser le chauffage de 1 °C", saving: 1.8, co2: 0.7, emoji: "🌡️" },
@@ -29,6 +31,34 @@ const presetActions = [
 let actions = JSON.parse(localStorage.getItem("ecopulse-actions") || "[]");
 let customActions = JSON.parse(localStorage.getItem("ecopulse-custom-actions") || "[]");
 let profile = JSON.parse(localStorage.getItem("ecopulse-profile") || "{}");
+
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function monthActions() {
+  const prefix = localDateKey().slice(0, 7);
+  return actions.filter((item) => item.date?.startsWith(prefix));
+}
+
+function todayActions() {
+  const todayKey = localDateKey();
+  return actions.filter((item) => item.date === todayKey);
+}
+
+function currentStreak() {
+  const activeDates = new Set(actions.map((item) => item.date));
+  let streak = 0;
+  const cursor = new Date();
+  while (activeDates.has(localDateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
 
 function save() {
   localStorage.setItem("ecopulse-actions", JSON.stringify(actions));
@@ -44,8 +74,10 @@ function escapeHtml(value) {
 
 function renderActions() {
   const all = [...presetActions, ...customActions];
+  const todayItems = todayActions();
+  const monthItems = monthActions();
   actionList.innerHTML = all.map((action) => {
-    const completed = actions.some((item) => item.id === action.id);
+    const completed = todayItems.some((item) => item.id === action.id);
     return `
       <article class="action-row ${completed ? "done" : ""}" data-id="${action.id}">
         <div class="action-icon">${action.emoji || "🌱"}</div>
@@ -58,9 +90,9 @@ function renderActions() {
     `;
   }).join("");
 
-  actionCount.textContent = `${actions.length} / ${all.length}`;
-  const saving = actions.reduce((sum, item) => sum + item.saving, 0);
-  const co2 = actions.reduce((sum, item) => sum + item.co2, 0);
+  actionCount.textContent = `${todayItems.length} / ${all.length}`;
+  const saving = monthItems.reduce((sum, item) => sum + item.saving, 0);
+  const co2 = monthItems.reduce((sum, item) => sum + item.co2, 0);
   monthlySavings.textContent = `${saving.toFixed(1)} €`;
   co2Saved.textContent = `${co2.toFixed(1)} kg CO₂ évités`;
 
@@ -73,7 +105,7 @@ function renderActions() {
   goalPercent.textContent = `${percent}%`;
   goalBar.style.width = `${percent}%`;
 
-  const savedDays = new Set(actions.map((item) => item.date)).size;
+  const savedDays = currentStreak();
   streakLabel.textContent = `${savedDays} jour${savedDays > 1 ? "s" : ""}`;
 
   renderWeek();
@@ -85,7 +117,7 @@ function renderWeek() {
   const values = labels.map((_, index) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - index));
-    const key = date.toISOString().slice(0, 10);
+    const key = localDateKey(date);
     return actions.filter((item) => item.date === key).reduce((sum, item) => sum + item.saving, 0);
   });
   const max = Math.max(...values, 1);
@@ -98,11 +130,12 @@ function renderWeek() {
 }
 
 function updateBestLever() {
-  if (!actions.length) {
+  const monthItems = monthActions();
+  if (!monthItems.length) {
     bestLever.textContent = "Complétez une action pour découvrir votre potentiel d'épargne.";
     return;
   }
-  const highest = [...actions].sort((a, b) => b.saving - a.saving)[0];
+  const highest = [...monthItems].sort((a, b) => b.saving - a.saving)[0];
   bestLever.textContent = `${highest.title} pourrait devenir votre action la plus efficace.`;
 }
 
@@ -113,11 +146,12 @@ actionList.addEventListener("click", (event) => {
   const action = all.find((item) => item.id === row.dataset.id);
   if (!action) return;
 
-  const existing = actions.find((item) => item.id === action.id);
+  const todayKey = localDateKey();
+  const existing = actions.find((item) => item.id === action.id && item.date === todayKey);
   if (existing) {
-    actions = actions.filter((item) => item.id !== action.id);
+    actions = actions.filter((item) => !(item.id === action.id && item.date === todayKey));
   } else {
-    actions.push({ ...action, date: new Date().toISOString().slice(0, 10) });
+    actions.push({ ...action, date: todayKey });
   }
   save();
   renderActions();
@@ -176,6 +210,37 @@ monthlyGoal.addEventListener("change", () => {
   renderActions();
 });
 
+document.querySelector("#enableNotifications").addEventListener("click", async (event) => {
+  if (!("Notification" in window)) {
+    event.currentTarget.textContent = "Rappels non disponibles";
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  if (permission === "granted") {
+    profile.notifications = true;
+    save();
+    event.currentTarget.textContent = "Rappels activés";
+  } else {
+    event.currentTarget.textContent = "Rappels refusés";
+  }
+});
+
+document.querySelector("#exportData").addEventListener("click", () => {
+  const header = "date,action,economie_euros,co2_kg";
+  const rows = actions.map((item) =>
+    [item.date, item.title, item.saving, item.co2]
+      .map((value) => `"${String(value).replaceAll('"', '""')}"`)
+      .join(",")
+  );
+  const csv = [header, ...rows].join("\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "ecopulse-donnees.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
 document.querySelector("#resetData").addEventListener("click", () => {
   if (!confirm("Effacer toutes les actions et préférences EcoPulse ?")) return;
   actions = [];
@@ -186,6 +251,9 @@ document.querySelector("#resetData").addEventListener("click", () => {
   localStorage.removeItem("ecopulse-profile");
   profileName.value = "";
   monthlyGoal.value = 25;
+  profileLabel.textContent = "Éco-débutant";
+  enableNotifications.textContent = "Activer les rappels quotidiens";
+  document.querySelector(".premium-chip").textContent = "Premium";
   renderActions();
 });
 
@@ -209,6 +277,20 @@ today.textContent = new Intl.DateTimeFormat("fr-FR", {
 
 if (profile.premium) {
   document.querySelector(".premium-chip").textContent = "EcoPulse+";
+}
+if (profile.notifications) {
+  enableNotifications.textContent = "Rappels activés";
+}
+
+const monthSaving = monthActions().reduce((sum, item) => sum + item.saving, 0);
+if (profile.premium) {
+  profileLabel.textContent = "EcoPulse+ actif";
+} else if (monthSaving >= 25) {
+  profileLabel.textContent = "Éco-expert";
+} else if (monthSaving >= 10) {
+  profileLabel.textContent = "Éco-acteur";
+} else {
+  profileLabel.textContent = "Éco-débutant";
 }
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(console.error));
