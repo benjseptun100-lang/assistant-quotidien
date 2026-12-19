@@ -165,6 +165,29 @@
       <small class="trial-note">Démonstration locale — aucun paiement</small>
     </dialog>
 
+    <dialog id="onboardingDialog">
+      <div class="onboarding-brand">
+        <span aria-hidden="true">🌿</span>
+        <small>Bienvenue sur EcoPulse</small>
+      </div>
+      <h2>Votre épargne d'énergie commence ici</h2>
+      <p class="onboarding-copy">Fixez un objectif réaliste et suivez vos gestes au quotidien.</p>
+      <label class="profile-field" for="onboardingName">
+        <span>Votre prénom</span>
+        <input id="onboardingName" type="text" maxlength="40" placeholder="Ex. Sam" />
+      </label>
+      <label class="profile-field" for="onboardingGoal">
+        <span>Objectif mensuel</span>
+        <select id="onboardingGoal">
+          <option value="15">15 € par mois</option>
+          <option value="25" selected>25 € par mois</option>
+          <option value="50">50 € par mois</option>
+          <option value="100">100 € par mois</option>
+        </select>
+      </label>
+      <button id="startEcoPulse" class="primary-button" type="button">Commencer</button>
+    </dialog>
+
     <nav class="bottom-nav" aria-label="Navigation principale">
       <button class="nav-item active" type="button" data-view="dashboardView" aria-label="Accueil">
         <span aria-hidden="true">⌂</span><small>Accueil</small>

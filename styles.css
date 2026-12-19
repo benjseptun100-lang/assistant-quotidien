@@ -343,6 +343,33 @@ dialog::backdrop { background: rgba(8, 24, 16, .48); backdrop-filter: blur(4px);
 .benefits { display: grid; gap: 10px; padding: 0 0 18px 20px; }
 .trial-note { display: block; margin-top: 10px; color: var(--muted); text-align: center; }
 
+.onboarding-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: var(--primary);
+  font-weight: 800;
+}
+.onboarding-brand span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  font-size: 22px;
+}
+#onboardingDialog h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+.onboarding-copy {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
 .bottom-nav {
   position: fixed;
   z-index: 10;

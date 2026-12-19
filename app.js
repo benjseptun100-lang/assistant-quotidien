@@ -22,6 +22,7 @@ const profileLabel = document.querySelector("#profileLabel");
 const enableNotifications = document.querySelector("#enableNotifications");
 const categoryBreakdown = document.querySelector("#categoryBreakdown");
 const installApp = document.querySelector("#installApp");
+const onboardingDialog = document.querySelector("#onboardingDialog");
 let installPrompt = null;
 
 const presetActions = [
@@ -299,6 +300,9 @@ document.querySelector("#resetData").addEventListener("click", () => {
   enableNotifications.textContent = "Activer les rappels quotidiens";
   document.querySelector(".premium-chip").textContent = "Premium";
   renderActions();
+  onboardingName.value = "";
+  onboardingGoal.value = "25";
+  onboardingDialog.showModal();
 });
 
 function setTheme(theme) {
@@ -351,6 +355,27 @@ window.addEventListener("appinstalled", () => {
   profile.installed = true;
   save();
 });
+
+const onboardingName = document.querySelector("#onboardingName");
+const onboardingGoal = document.querySelector("#onboardingGoal");
+document.querySelector("#startEcoPulse").addEventListener("click", () => {
+  profile.name = onboardingName.value.trim();
+  profile.goal = Number(onboardingGoal.value);
+  profile.onboarded = true;
+  profileName.value = profile.name;
+  monthlyGoal.value = profile.goal;
+  save();
+  onboardingDialog.close();
+  renderActions();
+});
+
+if (!profile.onboarded) {
+  onboardingName.value = profile.name || "";
+  onboardingGoal.value = String(profile.goal || 25);
+  window.addEventListener("load", () => {
+    if (!onboardingDialog.open) onboardingDialog.showModal();
+  });
+}
 
 const monthSaving = monthActions().reduce((sum, item) => sum + item.saving, 0);
 if (profile.premium) {
