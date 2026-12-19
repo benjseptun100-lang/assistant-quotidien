@@ -136,6 +136,30 @@ h2 { margin: 0; font-size: 20px; }
 
 .section-heading { margin-bottom: 12px; }
 .section-heading span { color: var(--muted); font-size: 13px; }
+.category-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.category-filters::-webkit-scrollbar { display: none; }
+.category-filter {
+  flex: 0 0 auto;
+  height: 36px;
+  border: 1px solid rgba(4,120,87,.12);
+  border-radius: 999px;
+  padding: 0 13px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.category-filter.active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: white;
+}
 .action-list { display: grid; gap: 10px; }
 .action-row {
   gap: 12px;
@@ -234,7 +258,7 @@ h2 { margin: 0; font-size: 20px; }
   color: var(--muted);
   font-size: 14px;
 }
-.profile-field input {
+.profile-field input, .profile-field select {
   width: 100%;
   height: 52px;
   border: 1px solid transparent;

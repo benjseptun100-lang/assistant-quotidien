@@ -22,15 +22,16 @@ const profileLabel = document.querySelector("#profileLabel");
 const enableNotifications = document.querySelector("#enableNotifications");
 
 const presetActions = [
-  { id: "heating", title: "Baisser le chauffage de 1 °C", saving: 1.8, co2: 0.7, emoji: "🌡️" },
-  { id: "lamp", title: "Éteindre les lampes inutiles", saving: 0.6, co2: 0.3, emoji: "💡" },
-  { id: "shower", title: "Réduire la douche de 2 minutes", saving: 0.9, co2: 0.5, emoji: "🚿" },
-  { id: "unplug", title: "Débrancher les appareils en veille", saving: 0.4, co2: 0.2, emoji: "🔌" }
+  { id: "heating", title: "Baisser le chauffage de 1 °C", saving: 1.8, co2: 0.7, emoji: "🌡️", category: "chauffage" },
+  { id: "lamp", title: "Éteindre les lampes inutiles", saving: 0.6, co2: 0.3, emoji: "💡", category: "electricite" },
+  { id: "shower", title: "Réduire la douche de 2 minutes", saving: 0.9, co2: 0.5, emoji: "🚿", category: "eau" },
+  { id: "unplug", title: "Débrancher les appareils en veille", saving: 0.4, co2: 0.2, emoji: "🔌", category: "electricite" }
 ];
 
 let actions = JSON.parse(localStorage.getItem("ecopulse-actions") || "[]");
 let customActions = JSON.parse(localStorage.getItem("ecopulse-custom-actions") || "[]");
 let profile = JSON.parse(localStorage.getItem("ecopulse-profile") || "{}");
+let activeCategory = "all";
 
 function localDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -74,9 +75,12 @@ function escapeHtml(value) {
 
 function renderActions() {
   const all = [...presetActions, ...customActions];
+  const visible = activeCategory === "all"
+    ? all
+    : all.filter((item) => item.category === activeCategory);
   const todayItems = todayActions();
   const monthItems = monthActions();
-  actionList.innerHTML = all.map((action) => {
+  actionList.innerHTML = visible.map((action) => {
     const completed = todayItems.some((item) => item.id === action.id);
     return `
       <article class="action-row ${completed ? "done" : ""}" data-id="${action.id}">
@@ -90,7 +94,7 @@ function renderActions() {
     `;
   }).join("");
 
-  actionCount.textContent = `${todayItems.length} / ${all.length}`;
+  actionCount.textContent = `${todayItems.filter((item) => visible.some((action) => action.id === item.id)).length} / ${visible.length}`;
   const saving = monthItems.reduce((sum, item) => sum + item.saving, 0);
   const co2 = monthItems.reduce((sum, item) => sum + item.co2, 0);
   monthlySavings.textContent = `${saving.toFixed(1)} €`;
@@ -168,18 +172,30 @@ document.querySelectorAll(".nav-item").forEach((button) => {
 
 document.querySelector("#addActionButton").addEventListener("click", () => actionDialog.showModal());
 document.querySelector("#closeDialog").addEventListener("click", () => actionDialog.close());
+
+document.querySelectorAll(".category-filter").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".category-filter").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    activeCategory = button.dataset.category;
+    renderActions();
+  });
+});
+
 actionForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const title = document.querySelector("#actionTitle").value.trim();
   const saving = Number(document.querySelector("#actionSaving").value);
   const co2 = Number(document.querySelector("#actionCo2").value);
+  const category = document.querySelector("#actionCategory").value;
   if (!title) return;
   customActions.unshift({
     id: crypto.randomUUID(),
     title,
     saving,
     co2,
-    emoji: "🌱"
+    emoji: "🌱",
+    category
   });
   save();
   actionForm.reset();
