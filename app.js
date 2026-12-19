@@ -20,6 +20,9 @@ const actionForm = document.querySelector("#actionForm");
 const premiumDialog = document.querySelector("#premiumDialog");
 const profileLabel = document.querySelector("#profileLabel");
 const enableNotifications = document.querySelector("#enableNotifications");
+const categoryBreakdown = document.querySelector("#categoryBreakdown");
+const installApp = document.querySelector("#installApp");
+let installPrompt = null;
 
 const presetActions = [
   { id: "heating", title: "Baisser le chauffage de 1 °C", saving: 1.8, co2: 0.7, emoji: "🌡️", category: "chauffage" },
@@ -114,6 +117,31 @@ function renderActions() {
 
   renderWeek();
   updateBestLever();
+  renderCategoryBreakdown();
+}
+
+function renderCategoryBreakdown() {
+  const labels = {
+    chauffage: "Chauffage",
+    eau: "Eau",
+    electricite: "Électricité"
+  };
+  const categories = ["chauffage", "eau", "electricite"];
+  const monthItems = monthActions();
+  const values = Object.fromEntries(categories.map((category) => [
+    category,
+    monthItems.filter((item) => item.category === category)
+      .reduce((sum, item) => sum + item.saving, 0)
+  ]));
+  const max = Math.max(...Object.values(values), 1);
+
+  categoryBreakdown.innerHTML = categories.map((category) => `
+    <div class="breakdown-row">
+      <strong>${labels[category]}</strong>
+      <div class="breakdown-track"><span style="width:${Math.round((values[category] / max) * 100)}%"></span></div>
+      <span>${values[category].toFixed(1)} €</span>
+    </div>
+  `).join("");
 }
 
 function renderWeek() {
@@ -297,6 +325,32 @@ if (profile.premium) {
 if (profile.notifications) {
   enableNotifications.textContent = "Rappels activés";
 }
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  installApp.hidden = false;
+});
+
+installApp.addEventListener("click", async () => {
+  if (!installPrompt) {
+    installApp.textContent = "Déjà installée ou navigateur incompatible";
+    return;
+  }
+  installPrompt.prompt();
+  const choice = await installPrompt.userChoice;
+  if (choice.outcome === "accepted") {
+    installApp.textContent = "EcoPulse installée";
+  }
+  installPrompt = null;
+  installApp.hidden = choice.outcome === "accepted";
+});
+
+window.addEventListener("appinstalled", () => {
+  installApp.hidden = true;
+  profile.installed = true;
+  save();
+});
 
 const monthSaving = monthActions().reduce((sum, item) => sum + item.saving, 0);
 if (profile.premium) {
