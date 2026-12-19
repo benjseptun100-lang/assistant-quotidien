@@ -22,6 +22,7 @@ const profileLabel = document.querySelector("#profileLabel");
 const enableNotifications = document.querySelector("#enableNotifications");
 const categoryBreakdown = document.querySelector("#categoryBreakdown");
 const installApp = document.querySelector("#installApp");
+const historyList = document.querySelector("#historyList");
 const onboardingDialog = document.querySelector("#onboardingDialog");
 let installPrompt = null;
 
@@ -119,6 +120,33 @@ function renderActions() {
   renderWeek();
   updateBestLever();
   renderCategoryBreakdown();
+  renderHistory();
+}
+
+function renderHistory() {
+  const rows = [];
+  for (let offset = 0; offset < 7; offset += 1) {
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    date.setDate(date.getDate() - offset);
+    const key = localDateKey(date);
+    const dayActions = actions.filter((item) => item.date === key);
+    const saving = dayActions.reduce((sum, item) => sum + item.saving, 0);
+    const day = new Intl.DateTimeFormat("fr-FR", { weekday: "short" }).format(date);
+    const number = date.getDate();
+
+    rows.push(`
+      <div class="history-row">
+        <div class="history-date"><div>${number}<small>${day}</small></div></div>
+        <div class="history-info">
+          <strong>${offset === 0 ? "Aujourd'hui" : date.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</strong>
+          <span>${dayActions.length} action${dayActions.length > 1 ? "s" : ""} validée${dayActions.length > 1 ? "s" : ""}</span>
+        </div>
+        <span class="history-saving">${saving.toFixed(1)} €</span>
+      </div>
+    `);
+  }
+  historyList.innerHTML = rows.join("");
 }
 
 function renderCategoryBreakdown() {

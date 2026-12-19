@@ -265,6 +265,35 @@ h2 { margin: 0; font-size: 20px; }
 }
 .breakdown-row > span { color: var(--muted); font-size: 12px; text-align: right; }
 
+.history-list { display: grid; gap: 8px; margin-bottom: 22px; }
+.history-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 9px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+.history-date {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.05;
+}
+.history-date small { display: block; font-size: 9px; text-transform: uppercase; }
+.history-info { display: grid; gap: 3px; }
+.history-info strong { font-size: 13px; }
+.history-info span { color: var(--muted); font-size: 12px; }
+.history-saving { color: var(--primary); font-weight: 800; }
+
 .insight-card { display: flex; gap: 12px; padding: 16px; }
 .insight-card > span { font-size: 24px; }
 .insight-card p { margin: 5px 0 0; color: var(--muted); line-height: 1.45; }
